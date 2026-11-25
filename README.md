@@ -228,6 +228,7 @@ Modules communicate strictly through validated Pydantic JSON schemas so ingestio
   ]
 }
 ```
+</details>
 
 <details>
 <summary><strong>Contract 2: Reasoned & Reflected Engine Output (<code>iso_clauses.json</code>)</strong></summary>
@@ -263,6 +264,7 @@ Modules communicate strictly through validated Pydantic JSON schemas so ingestio
   ]
 }
 ```
+</details>
 
 ---
 
