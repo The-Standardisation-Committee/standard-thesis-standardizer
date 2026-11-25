@@ -1,0 +1,56 @@
+{
+  "delimiters": {
+    "start": "<<<SOURCE_TEXT>>>",
+    "end": "<<<END_SOURCE_TEXT>>>"
+  },
+  "verbal_forms": {
+    "requirement": {
+      "preferred": "shall",
+      "negative": "shall not",
+      "description": "Indicates requirements strictly to be followed in order to conform to the standard."
+    },
+    "recommendation": {
+      "preferred": "should",
+      "negative": "should not",
+      "description": "Indicates that among several possibilities one is recommended as particularly suitable."
+    },
+    "permission": {
+      "preferred": "may",
+      "negative": "need not",
+      "description": "Indicates a course of action permissible within the limits of the standard."
+    }
+  },
+  "banned_first_person_pronouns": [
+    "we",
+    "our",
+    "ours",
+    "us",
+    "I",
+    "my",
+    "this study",
+    "this paper",
+    "the authors"
+  ],
+  "few_shot_examples": [
+    {
+      "academic_input": "In our experiments, we abort any incoming RPC request if latency exceeds 500 ms.",
+      "grounded_iso_ref": "ISO/IEC 25010:2023, Clause 4.2",
+      "normative_output": "The processing pipeline shall terminate any incoming RPC request when response latency exceeds 500 ms."
+    },
+    {
+      "academic_input": "We strongly recommend encrypting all session tokens at rest using AES-256.",
+      "grounded_iso_ref": "ISO/IEC 27001:2022, Clause 6.1",
+      "normative_output": "Session tokens stored at rest should be encrypted using AES-256."
+    },
+    {
+      "academic_input": "The system allows operators to export logs in either JSON or CSV format.",
+      "grounded_iso_ref": "ISO 9001:2015, Clause 7.1",
+      "normative_output": "The system may export audit logs in JSON or CSV format."
+    },
+    {
+      "academic_input": "Our study shows that unvalidated training datasets cause severe model hallucinations.",
+      "grounded_iso_ref": "ISO/IEC 42001:2023, Clause 8.4",
+      "normative_output": "Training datasets shall be verified against benchmark validation criteria prior to model deployment."
+    }
+  ]
+}
