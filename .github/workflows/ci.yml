@@ -1,0 +1,43 @@
+name: Standard Thesis Standardizer CI
+
+on:
+  push:
+    branches: [ main, develop, "feat/**" ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate static JSON configs & ISO template
+        run: |
+          python -c "import json; json.load(open('config/iso_corpus.json')); json.load(open('config/iso_style_guide.json'))"
+          test -s config/iso_template.md
+
+      - name: Run unit, contract, and CLI integration tests
+        run: |
+          pytest -v --tb=short
+
+      - name: Smoke test CLI --dry-run via stdin
+        run: |
+          cat tests/fixtures/sample_paper.txt | python main.py --title "CI Smoke Test" --dry-run > /tmp/parsed.json
+          python -c "import json; d = json.load(open('/tmp/parsed.json')); assert 'ranked_standards' in d and len(d['sections']) > 0"
