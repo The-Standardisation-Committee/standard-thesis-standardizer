@@ -13,6 +13,7 @@ By combining sparse lexical Information Retrieval (unigram + bigram TF-IDF cosin
 ---
 
 ## Table of Contents
+
 - [System Overview & Scope](#system-overview--scope)
 - [Architecture & Data Flow](#architecture--data-flow)
 - [Installation & Setup](#installation--setup)
@@ -84,6 +85,7 @@ The pipeline is decoupled across two validated JSON interface contracts (`parsed
 ```
 
 ### Six-Stage Processing Pipeline
+
 1. **Normalize (`ingestion/cli.py`, `ingestion/sanitizer.py`):** Captures raw input and strips copy-paste ligatures, split-word hyphens, and page artifacts while generating lemmatized tokens for retrieval.
 2. **Retrieve (`ingestion/segmenter.py`, `ingestion/retriever.py`):** Splits prose by heading heuristics, infers section roles, estimates token budgets (sub-chunking oversized sections at paragraph boundaries), and ranks the top-$k$ ISO standards from `config/iso_corpus.json`. Emits **Contract 1**.
 3. **Reason (`engine/prompts.py`, `engine/llm_client.py`):** Builds delimiter-wrapped prompts grounded in the top-3 retrieved ISO standards and invokes Gemma ($T \le 0.3$) to output a `reasoning_trace`, Scope, Clause 3 Terms & Definitions, and technical subclauses.
@@ -118,6 +120,7 @@ python -c "import nltk; nltk.download('wordnet'); nltk.download('stopwords'); nl
 ```
 
 ### Configuring the Gemma Backend
+
 - **Local Execution (Ollama):**
   ```bash
   ollama pull gemma2:9b-instruct-q4_0
@@ -225,7 +228,6 @@ Modules communicate strictly through validated Pydantic JSON schemas so ingestio
   ]
 }
 ```
-</details>
 
 <details>
 <summary><strong>Contract 2: Reasoned & Reflected Engine Output (<code>iso_clauses.json</code>)</strong></summary>
@@ -261,7 +263,6 @@ Modules communicate strictly through validated Pydantic JSON schemas so ingestio
   ]
 }
 ```
-</details>
 
 ---
 
@@ -277,6 +278,7 @@ pytest -v
 GitHub Actions (`.github/workflows/ci.yml`) automatically validates configuration schemas, executes `pytest`, and runs CLI `--dry-run` checks across Python 3.11 and 3.12 on every push.
 
 ### Benchmark Metrics (`--eval`)
+
 Running `python main.py --eval` evaluates the full system against `tests/dev_set.json` and reports:
 - **Information Retrieval Quality:** $\text{Precision@}k$, $\text{Recall@}k$, and $\text{nDCG@}k$ (default $k = 3$) over `config/iso_corpus.json`.
 - **Normative Compliance:** Percentage of generated subclauses containing valid ISO modal verbs (`shall`, `should`, `may`) and $0\%$ first-person pronouns.
@@ -335,7 +337,7 @@ standard-thesis-standardizer/
 
 This project is architected around a strict 50/50 functional split decoupled at the JSON contract layer:
 
-| Engineer | Role & Subsystem | Owned Modules & Requirements |
+| Team Member | Role & Subsystem | Owned Modules & Requirements |
 | :--- | :--- | :--- |
 | **Yuma** (Developer A) | **Ingestion, Vector IR & Structural Assembly** | `main.py`, `ingestion/*`, `output/*`, `config/iso_template.md` (`FR-01`–`FR-05`, `FR-10`–`FR-11`) |
 | **Eigo** (Developer B) | **Gemma Reasoning, Reflexion & Evaluation** | `engine/*`, `config/iso_style_guide.json`, `tests/evaluator.py` (`FR-06`–`FR-09`, `FR-12`) |
