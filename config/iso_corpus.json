@@ -1,0 +1,87 @@
+[
+  {
+    "iso_id": "ISO/IEC 25010:2023",
+    "title": "Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model",
+    "scope_summary": "Specifies quality characteristics for software and systems including functional suitability, performance efficiency, response time, throughput, compatibility, usability, reliability, security, maintainability, and portability.",
+    "clauses": [
+      {
+        "clause_id": "4.2",
+        "heading": "Performance efficiency",
+        "summary": "Requirements concerning response times, latency thresholds, processing rates, and resource utilization."
+      },
+      {
+        "clause_id": "4.3",
+        "heading": "Compatibility",
+        "summary": "Degree to which a product, system, or component can exchange information and coexist with other systems."
+      },
+      {
+        "clause_id": "4.5",
+        "heading": "Reliability",
+        "summary": "Maturity, availability, fault tolerance, and recoverability under stated conditions."
+      }
+    ]
+  },
+  {
+    "iso_id": "ISO/IEC 27001:2022",
+    "title": "Information security, cybersecurity and privacy protection — Information security management systems — Requirements",
+    "scope_summary": "Specifies requirements for establishing, implementing, maintaining, and continually improving an information security management system, including cryptographic controls, access control, authentication, encryption, and risk assessment.",
+    "clauses": [
+      {
+        "clause_id": "6.1",
+        "heading": "Actions to address risks and opportunities",
+        "summary": "Information security risk assessment and risk treatment criteria."
+      },
+      {
+        "clause_id": "8.2",
+        "heading": "Information security risk assessment",
+        "summary": "Periodic evaluation of confidentiality, integrity, and availability threats."
+      }
+    ]
+  },
+  {
+    "iso_id": "ISO 9001:2015",
+    "title": "Quality management systems — Requirements",
+    "scope_summary": "Specifies requirements for a quality management system when an organization needs to demonstrate its ability to consistently provide products and services that meet customer and statutory requirements.",
+    "clauses": [
+      {
+        "clause_id": "7.1",
+        "heading": "Resources",
+        "summary": "Monitoring, measuring, and traceability of organizational processes."
+      },
+      {
+        "clause_id": "8.5",
+        "heading": "Production and service provision",
+        "summary": "Controlled conditions for execution, validation, and post-delivery activities."
+      }
+    ]
+  },
+  {
+    "iso_id": "ISO/IEC 42001:2023",
+    "title": "Information technology — Artificial intelligence — Management system",
+    "scope_summary": "Specifies requirements for establishing, implementing, maintaining, and continually improving an Artificial Intelligence Management System (AIMS), covering model evaluation, dataset bias, transparency, robustness, and AI governance.",
+    "clauses": [
+      {
+        "clause_id": "6.1",
+        "heading": "AI risk management",
+        "summary": "Identification and mitigation of algorithmic bias, hallucination, and safety risks."
+      },
+      {
+        "clause_id": "8.4",
+        "heading": "AI system verification and validation",
+        "summary": "Testing model accuracy, generalization, and operational boundaries against benchmark datasets."
+      }
+    ]
+  },
+  {
+    "iso_id": "ISO 8601-1:2019",
+    "title": "Date and time — Representations for information interchange — Part 1: Basic rules",
+    "scope_summary": "Specifies representations of dates of the Gregorian calendar and times of the 24-hour clock in information interchange, timestamps, and UTC offsets.",
+    "clauses": [
+      {
+        "clause_id": "4.2",
+        "heading": "Time of day and UTC representation",
+        "summary": "Standardized formatting for timestamps, durations, and time intervals."
+      }
+    ]
+  }
+]

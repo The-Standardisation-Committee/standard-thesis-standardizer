@@ -1,0 +1,15 @@
+# Core data validation & HTTP client
+pydantic>=2.7.0,<3.0.0
+requests>=2.31.0,<3.0.0
+
+# NLP preprocessing, TF-IDF vectorization & cosine similarity retrieval
+numpy>=1.26.0,<3.0.0
+scikit-learn>=1.4.0,<2.0.0
+nltk>=3.8.1,<4.0.0
+
+# Gemma inference backends (choose API or local runtime)
+google-genai>=0.3.0
+ollama>=0.3.0
+
+# CI/CD testing & linting
+pytest>=8.0.0,<9.0.0

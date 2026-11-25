@@ -1,0 +1,43 @@
+{
+  "metadata": {
+    "doc_id": "ISO/WD 2026-01",
+    "title": "Low-Latency Pipeline Specification",
+    "source_mode": "stdin",
+    "total_chars": 420
+  },
+  "ranked_standards": [
+    {
+      "iso_id": "ISO/IEC 25010:2023",
+      "title": "Systems and software Quality Requirements and Evaluation (SQuaRE)",
+      "similarity_score": 0.85,
+      "matched_clauses": [
+        {
+          "clause_id": "4.2",
+          "heading": "Performance efficiency",
+          "summary": "Response time and throughput requirements."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "sec_01",
+      "original_heading": "1. Introduction",
+      "inferred_role": "intro",
+      "raw_text": "Distributed systems require deterministic timeout boundaries.",
+      "estimated_tokens": 12,
+      "top_section_iso_ids": ["ISO/IEC 25010:2023"]
+    },
+    {
+      "section_id": "sec_02",
+      "original_heading": "2. Methods",
+      "inferred_role": "methods",
+      "raw_text": "Our pipeline aborts requests exceeding 500 ms.",
+      "estimated_tokens": 11,
+      "top_section_iso_ids": ["ISO/IEC 25010:2023"]
+    }
+  ],
+  "references": [
+    "[1] ISO/IEC 25010:2023, Systems and software engineering."
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "sample_id": "dev_01",
+    "domain": "Systems Performance",
+    "raw_text": "1. Introduction\nModern microservice architectures require strict latency bounds.\n2. Methods\nOur experimental pipeline aborts any RPC request whose response time exceeds 500 ms to preserve throughput efficiency.",
+    "expected_iso_ids": ["ISO/IEC 25010:2023"],
+    "gold_normative_clause": "The processing pipeline shall terminate any RPC request if response latency exceeds 500 ms."
+  },
+  {
+    "sample_id": "dev_02",
+    "domain": "Cybersecurity",
+    "raw_text": "1. Security Architecture\nWe encrypt all session tokens at rest using AES-256 and enforce role-based access control across administrative endpoints to protect confidentiality and integrity.",
+    "expected_iso_ids": ["ISO/IEC 27001:2022"],
+    "gold_normative_clause": "The system shall encrypt all session tokens at rest using AES-256 and shall enforce role-based access control on administrative endpoints."
+  },
+  {
+    "sample_id": "dev_03",
+    "domain": "AI Governance",
+    "raw_text": "1. Model Validation\nIn this study, we evaluated our neural classifier on a held-out test split to quantify dataset bias and hallucination rates prior to deployment.",
+    "expected_iso_ids": ["ISO/IEC 42001:2023", "ISO/IEC 25010:2023"],
+    "gold_normative_clause": "The AI system shall be evaluated on a held-out test dataset to quantify bias and hallucination rates prior to deployment."
+  }
+]
