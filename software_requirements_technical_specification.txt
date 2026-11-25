@@ -1,0 +1,254 @@
+================================================================================
+SOFTWARE REQUIREMENTS & TECHNICAL SPECIFICATION SHEET
+================================================================================
+Project Title : The Standard Standardization Standardizer for standardly
+                standardizing sub-standard theses into standard ISO standards
+Architecture  : Local Python CLI + TF-IDF Cosine RAG + Quantized Gemma Causal
+                Transformer + Agentic Reflexion Self-Correction Loop
+Target Format : ISO/IEC Directives, Part 2 (Markdown Output)
+Team Division : Developer A — Yuma (Ingestion, Vector IR & Structural Assembly)
+                Developer B — Eigo (Gemma Reasoning, Reflexion & Evaluation)
+
+--------------------------------------------------------------------------------
+1. SYSTEM OVERVIEW & ARCHITECTURAL SCOPE
+--------------------------------------------------------------------------------
+The system is a local Python command-line utility that ingests raw academic
+research paper prose, sanitizes copy-paste artifacts, normalizes and segments
+sections, retrieves and ranks applicable ISO standards from a curated reference
+corpus via TF-IDF cosine similarity (RAG), transforms academic claims into
+grounded normative ISO requirements using a quantized Gemma causal Transformer
+with step-by-step Chain-of-Thought (CoT) reasoning and an iterative
+self-reflection repair loop, assembles the output into the mandatory ISO/IEC
+Directives Part 2 document hierarchy, and evaluates both retrieval and
+generation quality against a held-out development benchmark.
+
+1.1 In Scope
+- Multi-mode terminal ingestion (interactive EOF paste, piped stdin, .txt/.md).
+- Lexical normalization (artifact repair, stopword filtering, WordNet
+  lemmatization) and role-aware section segmentation.
+- Local ISO knowledge base indexing (config/iso_corpus.json) using unigram +
+  bigram TF-IDF vectorization and L2-normalized cosine similarity ranking.
+- Delimiter-isolated, few-shot, Chain-of-Thought prompting with low-temperature
+  quantized Gemma inference (T <= 0.3).
+- Two-pass Reflexion self-critique and repair loop auditing modal verbs,
+  banned first-person pronouns, and ISO citation grounding.
+- Deterministic ISO/IEC Directives Part 2 Markdown skeleton assembly.
+- Automated CI/CD test suite and quantitative dev-set evaluation reporting
+  Precision@k, Recall@k, nDCG@k, and Zero-Shot vs. Few-Shot + RAG ablations.
+
+1.2 Out of Scope
+- Binary PDF/DOCX layout parsing and OCR.
+- Live web scraping of external ISO portals.
+- Full-parameter neural network pre-training from scratch.
+- Graphical user interfaces (GUI).
+
+--------------------------------------------------------------------------------
+2. FUNCTIONAL REQUIREMENTS (50/50 WORKLOAD SPLIT)
+--------------------------------------------------------------------------------
+ID     | Category                | Requirement                                | Owner
+-------|-------------------------|--------------------------------------------|------
+FR-01  | Multi-Mode Input        | Accept raw paper text via --file (.txt/.md)| Yuma
+       | Ingestion               | piped sys.stdin, or interactive EOF paste. |
+FR-02  | CLI Configuration       | Support flags: --title, --doc-id, --model, | Yuma
+       |                         | --output, --top-k (default 3), --dry-run,  |
+       |                         | and --eval.                                |
+FR-03  | Lexical Sanitization &  | Clean PDF copy-paste artifacts (ligatures, | Yuma
+       | Normalization           | hyphenated line breaks, page numbers) and  |
+       |                         | apply WordNet lemmatization for IR.        |
+FR-04  | Section Segmentation    | Segment text into ordered sections, infer  | Yuma
+       |                         | academic roles (abstract, intro, methods,  |
+       |                         | results, references, unknown), and extract |
+       |                         | bibliography entries.                      |
+FR-05  | Vector Space ISO        | Vectorize sections and iso_corpus.json     | Yuma
+       | Retrieval (RAG)         | using TF-IDF bigrams and rank top-k ISO    |
+       |                         | standards via L2-normalized cosine sim.    |
+FR-06  | Quantized Gemma         | Interface with local/API Gemma backend     | Eigo
+       | Inference Client        | using deterministic sampling (T <= 0.3),   |
+       |                         | retry logic, and <= 70% context budgeting. |
+FR-07  | Delimiter-Isolated CoT  | Wrap untrusted paper text in explicit      | Eigo
+       | Prompting               | delimiters (<<<SOURCE_TEXT>>>) and emit a  |
+       |                         | step-by-step reasoning_trace before clauses|
+FR-08  | Grounded Normative      | Transform claims into imperative ISO       | Eigo
+       | Transformation & Terms  | clauses (shall, should, may) anchored to   |
+       |                         | retrieved standards + Clause 3 definitions.|
+FR-09  | Agentic Self-Reflection | Audit generated drafts against modal verb, | Eigo
+       | & Critic Repair Loop    | banned pronoun, and valid ISO ID rules;    |
+       |                         | trigger targeted regeneration on failures. |
+FR-10  | Deterministic ISO Part 2| Populate iso_template.md in exact order:   | Yuma
+       | Hierarchy Assembly      | Foreword, Intro, Scope, Clause 2 Refs,     |
+       |                         | Clause 3 Terms, Clauses 4+ (4.1, 4.2...).  |
+FR-11  | Post-Assembly Linter    | Perform final structural verification of   | Yuma
+       |                         | mandatory headings and non-zero exit codes.|
+FR-12  | Quantitative IR &       | Execute --eval on tests/dev_set.json to    | Eigo
+       | Ablation Evaluation     | compute Precision@k, Recall@k, nDCG@k, and |
+       |                         | Zero-Shot vs. Few-Shot + RAG ablations.    |
+
+--------------------------------------------------------------------------------
+3. NON-FUNCTIONAL REQUIREMENTS
+--------------------------------------------------------------------------------
+- NFR-01 (Contract Isolation): Yuma and Eigo modules communicate strictly via
+  validated JSON contracts (parsed_paper.json and iso_clauses.json) so each
+  engineer can develop and run CI tests independently with mock fixtures.
+- NFR-02 (Context & Attention Safety): Section payloads + top-3 retrieved ISO
+  clauses shall not exceed 70% of Gemma's context window; oversized sections
+  are sub-chunked at paragraph boundaries to prevent attention dilution.
+- NFR-03 (Lightweight Local Execution): Runs locally on consumer hardware using
+  Python 3.11+, scikit-learn/NLTK for sparse vector IR, and quantized Gemma
+  checkpoints (INT4/FP16) without external vector database servers.
+- NFR-04 (CI/CD Determinism): All unit, contract, and CLI smoke tests execute
+  automatically on GitHub Actions via mocked LLM responses with zero network
+  or GPU dependency.
+
+--------------------------------------------------------------------------------
+4. EXISTING GITHUB REPOSITORY STRUCTURE (CONSOLIDATED)
+--------------------------------------------------------------------------------
+standard-thesis-standardizer/
+├── .github/
+│   └── workflows/
+│       └── ci.yml                   # GitHub Actions CI: config check, pytest, --dry-run
+├── pyproject.toml                   # Pytest rootpath & testpaths configuration
+├── requirements.txt                 # Core dependencies (pydantic, numpy, scikit-learn, nltk, google-genai, ollama, pytest)
+├── main.py                          # CLI entrypoint, pipeline orchestrator & --eval runner (Yuma)
+├── config/
+│   ├── iso_template.md              # Hardcoded ISO/IEC Directives Part 2 skeleton (Yuma)
+│   ├── iso_corpus.json              # Curated reference corpus of ISO standards & clauses (Both)
+│   └── iso_style_guide.json         # Delimiter markers, modal rules & 4 few-shot examples (Eigo)
+├── ingestion/
+│   ├── __init__.py
+│   ├── cli.py                       # CLIConfig & InputReader (file, stdin, interactive paste) (Yuma)
+│   ├── sanitizer.py                 # TextSanitizer (artifact cleanup & WordNet lemmatization) (Yuma)
+│   ├── segmenter.py                 # SectionSegmenter (role classification & token budgeting) (Yuma)
+│   └── retriever.py                 # ISORetriever (TF-IDF bigram & cosine similarity ranking) (Yuma)
+├── engine/
+│   ├── __init__.py
+│   ├── llm_client.py                # Gemma API/Ollama wrapper, quantization config & token budget (Eigo)
+│   ├── prompts.py                   # Delimiter-wrapped & step-by-step CoT prompt builders (Eigo)
+│   └── transformer.py               # Multi-pass Gemma orchestration, Reflexion critic & JSON parser (Eigo)
+├── output/
+│   ├── __init__.py
+│   ├── assembler.py                 # Clause numbering (4, 4.1, 4.2) & ISO Part 2 template injection (Yuma)
+│   └── validator.py                 # Final Markdown compliance & hallucination linter (Yuma)
+└── tests/
+    ├── __init__.py
+    ├── fixtures/
+    │   ├── sample_paper.txt         # Raw academic text fixture with copy-paste artifacts
+    │   ├── mock_parsed_paper.json   # Valid Contract 1 fixture (Yuma -> Eigo)
+    │   └── mock_iso_clauses.json    # Valid Contract 2 fixture (Eigo -> Yuma)
+    ├── test_ingestion_retrieval.py  # Unit tests: sanitizer, segmenter, cosine retriever (Yuma)
+    ├── test_engine_contracts.py     # Unit tests: prompt delimiters, CoT schema, mocked Gemma (Eigo)
+    ├── test_output_validator.py     # Unit tests: ISO Part 2 assembler & critic validation (Yuma)
+    ├── test_eval_metrics.py         # Unit tests: Precision@k, Recall@k, nDCG@k math (Eigo)
+    ├── test_cli_e2e.py              # End-to-end CLI --dry-run & mocked pipeline tests (Both)
+    ├── dev_set.json                 # Labeled benchmark dataset for --eval (Both)
+    └── evaluator.py                 # Computes Precision@k, Recall@k, nDCG@k & prompt ablations (Eigo)
+
+--------------------------------------------------------------------------------
+5. DATA INTERFACE CONTRACTS (JSON SCHEMAS)
+--------------------------------------------------------------------------------
+5.1 Contract 1: Ingestion & Retrieval Output (parsed_paper.json — Yuma -> Eigo)
+{
+  "metadata": {
+    "doc_id": "ISO/WD 2026-01",
+    "title": "Low-Latency Pipeline Specification",
+    "source_mode": "stdin",
+    "total_chars": 18420
+  },
+  "ranked_standards": [
+    {
+      "iso_id": "ISO/IEC 25010:2023",
+      "title": "Systems and software Quality Requirements and Evaluation (SQuaRE)",
+      "similarity_score": 0.842,
+      "matched_clauses": [
+        {
+          "clause_id": "4.2",
+          "heading": "Performance efficiency",
+          "summary": "Response times, latency thresholds, and throughput requirements."
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "section_id": "sec_01",
+      "original_heading": "1. Introduction",
+      "inferred_role": "intro",
+      "raw_text": "Cleaned paragraph text...",
+      "estimated_tokens": 410,
+      "top_section_iso_ids": ["ISO/IEC 25010:2023"]
+    }
+  ],
+  "references": [
+    "[1] Author, A. (2024). Title of Referenced Work. Journal Name."
+  ]
+}
+
+5.2 Contract 2: Reasoned & Reflected Engine Output (iso_clauses.json — Eigo -> Yuma)
+{
+  "reasoning_trace": "Step 1: Section sec_02 specifies a 500 ms abort bound. Step 2: Maps to ISO/IEC 25010:2023 Clause 4.2. Step 3: Rewriting into mandatory 'shall' clause.",
+  "scope": "This document specifies latency and timeout requirements for...",
+  "introduction": "Background context derived from the source introduction...",
+  "normative_references": [
+    {
+      "iso_id": "ISO/IEC 25010:2023",
+      "title": "Systems and software Quality Requirements and Evaluation (SQuaRE)"
+    }
+  ],
+  "terms_and_definitions": [
+    {
+      "term": "latency threshold",
+      "definition": "maximum permissible elapsed time between request initiation and response completion"
+    }
+  ],
+  "technical_clauses": [
+    {
+      "clause_title": "Performance Efficiency Requirements",
+      "grounded_iso_ref": "ISO/IEC 25010:2023, Clause 4.2",
+      "subclauses": [
+        {
+          "heading": "Timeout Handling",
+          "body": "The processing pipeline shall terminate execution if latency exceeds 500 ms."
+        }
+      ]
+    }
+  ]
+}
+
+--------------------------------------------------------------------------------
+6. PROCESSING PIPELINE & DATA FLOW
+--------------------------------------------------------------------------------
+Stage 1 [Yuma — Normalize]: cli.py captures raw text from --file, piped stdin,
+  or interactive paste. sanitizer.py repairs ligatures, line-break hyphens,
+  and stray page numbers, producing cleaned prose and lemmatized IR tokens.
+Stage 2 [Yuma — Retrieve]: segmenter.py splits prose by heading heuristics,
+  tags section roles, and estimates token counts. retriever.py computes TF-IDF
+  bigram vectors and ranks config/iso_corpus.json via L2 cosine similarity,
+  emitting Contract 1 (parsed_paper.json).
+Stage 3 [Eigo — Reason]: prompts.py wraps sections and top-3 retrieved ISO
+  clauses inside <<<SOURCE_TEXT>>> delimiters with 4 few-shot examples.
+  llm_client.py invokes quantized Gemma (T <= 0.3) to generate reasoning_trace,
+  scope, Clause 3 terms, and normative technical subclauses.
+Stage 4 [Eigo — Reflect]: transformer.py runs a two-pass Reflexion critic loop
+  auditing every subclause for normative modals (shall/should/may), zero
+  first-person pronouns, and valid ISO IDs from ranked_standards, triggering
+  targeted regeneration if violations occur, and emitting Contract 2.
+Stage 5 [Yuma — Assemble]: assembler.py populates config/iso_template.md in
+  strict ISO/IEC Directives Part 2 order with sequential clause numbering
+  (4, 4.1, 4.2...), and validator.py executes final structural linting.
+Stage 6 [Eigo — Evaluate]: Running `python main.py --eval` evaluates the
+  pipeline on tests/dev_set.json, outputting Precision@3, Recall@3, nDCG@3,
+  modal compliance %, hallucination %, and Zero-Shot vs. RAG + Reflexion deltas.
+
+--------------------------------------------------------------------------------
+7. ACCEPTANCE CRITERIA (DEFINITION OF DONE)
+--------------------------------------------------------------------------------
+1. `cat tests/fixtures/sample_paper.txt | python main.py --title "Test" -o out.md`
+   completes end-to-end without manual intervention.
+2. `--dry-run` emits valid Contract 1 JSON (with cosine similarity scores) in
+   under 2 seconds.
+3. Eigo's engine emits valid Contract 2 JSON (with reasoning_trace and grounded
+   ISO references) when fed any mock parsed_paper.json.
+4. Generated Markdown passes validator.py with all mandatory ISO Part 2 clauses
+   in exact order and 0.0% hallucinated ISO standard IDs.
+5. `pytest -v` and GitHub Actions CI pass across Python 3.11 and 3.12, and
+   `python main.py --eval` prints the complete IR + ablation metrics table.
+================================================================================
