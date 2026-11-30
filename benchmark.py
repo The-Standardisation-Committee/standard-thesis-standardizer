@@ -15,7 +15,7 @@ from ingestion.segmenter import SectionSegmenter
 from output.assembler import ISOAssembler
 from output.validator import ComplianceLinter
 
-OLLAMA_URL = "http://172.22.34.113:11434/api/chat"
+OLLAMA_URL = "http://163.143.132.112:11434/api/chat"
 MODEL_NAME = "gemma4:31b"
 
 # 5 arXiv-style abstracts + sample_paper.txt (6 papers total)

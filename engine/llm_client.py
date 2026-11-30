@@ -33,7 +33,7 @@ class GemmaClient:
         self.config = config or GemmaConfig()
 
         if not self.config.ollama_url:
-            host = os.environ.get("OLLAMA_HOST", "http://172.22.34.113:11434").rstrip("/")
+            host = os.environ.get("OLLAMA_HOST", "http://163.143.132.112:11434").rstrip("/")
             if not host.startswith("http"):
                 host = f"http://{host}"
             if not host.endswith("/api/chat"):

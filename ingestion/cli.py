@@ -20,7 +20,7 @@ class CLIConfig:
     dry_run: bool
     eval_mode: bool
     backend: str = "ollama"
-    ollama_url: str = "http://172.22.34.113:11434/api/chat"
+    ollama_url: str = "http://163.143.132.112:11434/api/chat"
 
 
 class InputReader:
@@ -86,7 +86,7 @@ class InputReader:
         )
         parser.add_argument(
             "--ollama-url",
-            default="http://172.22.34.113:11434/api/chat",
+            default="http://163.143.132.112:11434/api/chat",
             help="Ollama chat endpoint URL",
         )
 
