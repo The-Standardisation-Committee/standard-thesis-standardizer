@@ -1,0 +1,284 @@
+# Experimental Evaluation of Perception Latency for Remote UAV Automation
+
+**Author:** Yuma TEZUKA  
+**Student ID:** s1302010  
+**Supervisor:** Prof. Yuichi YAGUCHI
+
+# Abstract
+
+AI/ML-based perception and decision-making are increasingly important for autonomous UAV operation, while their processing location can introduce different computational and communication characteristics that affect time-sensitive control. This study proposes a physical testing framework for evaluating the effects of AI/ML processing configuration and end-to-end perception latency on UAV behaviour.
+
+As a first-step evaluation, YOLO-based person-detection pipelines were onboarded and offboarded using a ModalAI Starling 2 UAV in an indoor GPS-denied environment. Controlled artificial delays were additionally introduced into the offboard pipeline, and the resulting latency, timing variability, and physical stopping behaviour were measured.
+
+The experiments showed clear differences in timing characteristics between the processing configurations and a systematic relationship between added perception delay and stopping-position error. These results demonstrate that the proposed framework can experimentally compare architecture-dependent timing effects and relate them to physical UAV response, providing a basis for evaluating AI/ML processing architectures for autonomous UAV systems.
+
+# 1. Introduction
+
+For autonomous operation of unmanned aerial vehicles (UAVs), artificial intelligence (AI) and machine learning (ML)-based perception and decision-making are becoming increasingly important for ensuring safety, security, and operational availability. At the same time, the introduction of AI/ML functions raises new challenges for aviation safety assurance, including verification and validation (V&V), assurance of intended functionality, correctness, and innocuousness, and the treatment of timing and system-level behaviour [FAA AI Roadmap 2024; FAA TCP1 ANN Verification 2024; FAA Overarching Properties of AI]. In particular, assurance of an AI/ML function cannot be limited to the model's performance; the function must be considered within the complete processing and control architecture in which it operates.
+
+AI/ML-based functions often require substantial computational resources and may therefore be deployed at different locations depending on system requirements and available resources. Processing may be performed on-chip, onboard the UAV, on an external ground or edge computer, or through cloud-based offloading. Computation-offloading studies in mobile edge computing have shown that such architectural choices involve trade-offs among computational capability, communication latency, throughput, energy consumption, and application-level performance, and that these trade-offs may vary with network conditions and workload [Nishad et al., 2025]. In UAV systems, these characteristics also influence timing variability, external system dependencies, and the response of safety-related autonomous functions when perception or decision results are used in time-sensitive control loops.
+
+The challenges associated with communication latency and computational offloading have therefore attracted considerable attention in recent UAV research. Existing studies have investigated latency-aware task-offloading schemes to optimise computation placement and mitigate network delays in UAV-assisted edge computing scenarios [Hai et al., 2023]. Cloud-based UAV management systems have also demonstrated the feasibility of offloading computationally intensive processes to remote infrastructure, thereby reducing onboard processing requirements [Itkin et al., 2016]. More recent work has examined the effect of communication latency on UAV control loops and has shown that excessive delay can degrade control performance and, under some conditions, destabilise autonomous flight [Sankaranarayanan et al., 2023]. However, much of this existing work focuses on optimisation, architecture design, or simulation-based evaluation, while fewer studies experimentally examine how differences in processing configuration and end-to-end latency are reflected in the physical behaviour of an actual UAV.
+
+To address this gap, this research proposes a physical testing framework to compare AI/ML processing configurations and evaluate their timing effects on UAV automation. The framework combines configurable onboard and offboard perception pipelines, distributed timestamp measurement, controlled latency injection, and measurement of the resulting physical UAV response. Rather than determining a universally preferable processing location, the objective is to provide an experimental method for observing how architectural choices and associated delays affect the behaviour of an autonomous UAV function.
+
+As a first-step evaluation of the proposed framework, a ModalAI Starling 2 UAV was operated in an indoor GPS-denied environment using a YOLO-based person-detection task. Onboard and offboard processing configurations were implemented, and controlled artificial delays were introduced into the offboard pipeline. The resulting end-to-end latency, timing variability, and physical stopping behavior were measured to evaluate whether the proposed framework can distinguish architecture-dependent timing characteristics and quantitatively relate controlled perception delay to physical UAV response.
+
+The remainder of this thesis is organised as follows. Section 2 describes the proposed experimental methodology, including the UAV platform, the physical testing workflow, the onboard and offboard processing architectures, and the distributed timing method. Section 3 defines the evaluation metrics used to compare the processing configurations and quantify the effects of added latency. Section 4 presents the results obtained from repeated physical flight trials. Section 5 evaluates the observed timing and physical response characteristics and discusses the validity and limitations of the proposed testing framework.
+
+# 2. Methodology
+
+To experimentally evaluate the impact of perception latency on autonomous UAV control, this research proposes a highly reproducible physical testing workflow.
+
+This framework was designed to ensure strict variable isolation, real-world hardware fidelity, and microsecond-level measurement precision.
+
+The experiment was conducted in two distinct configurations to compare the trade-offs between edge computing and cloud robotics: a fully onboard processing architecture and an offloaded remote processing architecture.
+
+## 2.1. Proposed Testing Workflow
+
+A drone is programmed with a simple, automated mission to travel continuously in a single direction for a set distance, then automatically land.
+
+During this movement, the drone's flight controller continuously listens for an external LAND signal.
+
+Upon receiving this external flag, the flight controller immediately lands the drone at its current location.
+
+[Figure 2.1: Bird's-eye overview of the experimental flight path and physical trigger threshold.]
+
+## 2.2. Implementation
+
+[Figure 2.2: The ModalAI Starling 2 UAV used in the flight experiments.]
+
+The experiments were conducted using the ModalAI Starling 2 UAV platform (Figure 2.2). Unlike standard micro-drones, it runs a full Ubuntu operating system, enabling near-limitless potential for custom edge computing software.
+
+**Starling 2 Specifications:**
+
+- ModalAI VOXL 2 autopilot
+- QRB5165 processor with 15 TOPS AI performance
+- Ubuntu OS with voxl-suite 1.6.3
+- PX4 Flight Controller
+- Three front-facing image sensors: IMX412, TOF (Time of Flight), AR0144
+- One downwards-facing image sensor: AR0144
+
+The Starling 2 comes shipped with autopilot software: VOXL Vision Hub, a hub that manages communication between onboard services and autopilots such as PX4, enabling Vision Obstacle Avoidance and onboard autonomous flight behaviours.
+
+Using this framework, I created a C++ script that queries the autopilot's odometry and flight mode to manage a custom state machine, autonomously flying the drone in a predefined lateral pattern and executing a controlled descent upon receiving a target-detection trigger over UDP from the YOLO pipeline.
+
+Its travel speed and travel distance are configurable via the config files.
+
+Below is the code flow used for the automated flight.
+
+1. The program is initialised and awaits the switch to Offboard mode.
+2. Upon activation, designate the exact coordinates provided by Visual Inertial Odometry (VIO) as the home position.
+3. Smoothly translate the drone five meters towards a preset direction.
+4. During the movement, continuously check for an external stop flag.
+5. If a stop flag is found, query the VIO server for the drone's instantaneous spatial coordinates and lock into an emergency hover state at that exact mid-air location.
+6. When the external flag file is removed, guide the drone back to its home position.
+
+## 2.3. Physical Setup and Variable Isolation
+
+[Figure 2.3: Actual experimental setup showing the flight corridor and ground fiducials.]
+
+[Figure 2.4: View of the angled wall used to isolate the target image from early camera detection.]
+
+As shown in Figure 2.3, the experiment was conducted indoors in a GPS-denied environment to eliminate aerodynamic noise such as wind.
+
+To ensure spatial determinism and strict variable isolation, two critical physical constraints were introduced to the flight corridor:
+
+1. **Ground Fiducials for VIO Stability:** Because the UAV relies entirely on camera-based stabilisation indoors, colourful markers and fiducial tags were distributed along the ground beneath the flight path. This ensured the drone's VIO tracking remained highly stable, guaranteeing a consistent flight velocity and path across every run. This is shown in Figure 2.4.
+
+2. **The Angled Trigger Wall:** To test latency accurately, the perception system must not detect the target early. A static, life-size photograph of a person was utilised to guarantee consistent confidence scores, and it was deliberately hidden behind an angled wall. This precise positioning ensured the image was visible only when the drone crossed a specific geometric threshold, creating a strict physical "trigger line" that isolated latency as the sole independent variable affecting stopping distance.
+
+## 2.4. Software Architectures and Data Flow
+
+To evaluate the feasibility of offloading perception, the software stack was divided into two distinct testing pipelines.
+
+[Figure 2.5: Flowchart of the fully onboard processing architecture.]
+
+[Figure 2.6: Flowchart of the offloaded perception architecture with network latency injection.]
+
+**Fully Onboard Architecture (Figure 2.5):**
+
+In this configuration, all operations ran locally on the Starling 2's companion computer: the VOXL 2.
+
+The Starling 2's voxl-camera-server can be configured to output different camera resolutions; in this case, 1820x720p footage.
+
+This footage was timestamped using a custom C++ program I created named voxl-timestamp-injector.
+
+Then, the footage was passed to a lightweight YOLOv8 nano object-detection model.
+
+YOLOv8 nano was chosen for its pre-tested performance metrics as it comes shipped with the drone, validated by ModalAI.
+
+The model's inference data was obtained via a custom Python script I also created, named voxl-yolo-to-px4.
+
+The script verified if the detected class matched "Person" with high confidence.
+
+If all checks passed, the script instantly published a land signal to the local PX4 autopilot.
+
+**Offloaded Architecture (Figure 2.6):**
+
+Leveraging the substantial processing power of a ground-based workstation, the camera resolution was increased to 1080p.
+
+A separate onboard process, voxl-streamer, converted the feed into an RTSP video stream, which was transmitted over a stable Wi-Fi network to the external server.
+
+The server queued the frames for processing using the highly complex YOLO26X model, allowing us to maximise the benefits of not being constrained by weight and power.
+
+The same Python validation checks were executed on the server, and the resulting LAND signal was transmitted back to the UAV via the network.
+
+To simulate varying cloud-computing conditions and isolate the physical effects of network lag, precise virtual network delays were injected into the transmission loops.
+
+**External Server Specifications:**
+
+- Dual Intel XEON Gold 5515+ Processors
+- Dual NVIDIA RTX 6000 Ada Generation GPUs
+- Network: Local Wi-Fi Connection
+- Perception Model: YOLO26x
+
+## 2.5. Distributed Timing and Measurement Precision
+
+To accurately map how perception latency affects physical stopping distance, it was necessary to measure the exact processing speeds of both the network transport layer and the computational AI layer.
+
+The software was programmed to log timestamps at four critical junctions:
+
+1. Capture of the camera frame
+2. Reception of the camera frame by the Python script
+3. Completion of the YOLO inference
+4. Transmission of the LAND command
+
+Because offloading tests involve measuring network packets travelling between distributed devices (the drone and the ground server), standard system clocks are prone to drift, which can lead to erroneous negative time deltas.
+
+To ensure absolute measurement precision, a chrony-based Network Time Protocol (NTP) process was established to time-sync the VOXL 2 companion computer and the external server every 4 seconds.
+
+This aggressive synchronisation interval guaranteed microsecond-level accuracy across the network, ensuring the recorded data perfectly reflected the true pipeline latency.
+
+# 3. Evaluation Metrics
+
+## 3.1. Comparative Performance: Onboard versus Offboard
+
+To compare the performance of onboard and offboard object detection, the total latency from image capture to the transmission of the LAND action is measured.
+
+By mapping total latency against stopping accuracy, this metric identifies any instabilities in either method and concludes which computational approach is more viable.
+
+## 3.2. Quantifying the Effects of Added Latency
+
+Furthermore, to validate the effects of added latency on the offboard architecture, the same latency and accuracy metrics are utilised.
+
+By injecting artificial delays into the network, the system's spatial recognition performance can be plotted mathematically to observe how latency degrades the stopping distance.
+
+## 3.3. Validating the Testing Workflow
+
+Finally, to validate whether this testing workflow was successful and scientifically rigorous for this experiment, the framework must be measured against the following three criteria:
+
+- **Isolation of Variables:** Ensuring latency is the strict, independent variable. Because the objective is to demonstrate the effects of latency on stopping distance, the setup must ensure that no other environmental factors influence the results.
+- **Real-World Fidelity:** Capturing the small factors that cause variances across physical test runs. Whether it is tracking accuracy, thermal throttling, or room lighting, the framework must capture this data to explain why variances happen in real hardware.
+- **Precision of Measurement:** Maintaining timestamp accuracy. Because the evaluation requires measurements in milliseconds across distributed systems, the time-synchronisation protocol must ensure that the time measurements are always accurate.
+
+# 4. Results
+
+To ensure statistical reliability and accurately capture system variance, each hardware configuration and artificial latency tier was tested at least 10 times during the physical flight experiments.
+
+The data collected from these runs was averaged to determine the mean and median total pipeline latency, as well as the standard deviation (jitter) of the processing speeds.
+
+Additionally, the UAV's physical stopping distance relative to the target image was recorded for each run to map the kinematic effects of the perception delay.
+
+The aggregated results from all test configurations are presented in Table 4.1.
+
+**Table 4.1: Summary of System Determinism and Kinematic Error (10 trials per configuration)**
+
+| Configuration / Added Latency | Mean Total Latency | Latency SD | Mean Stopping Distance | Distance SD |
+|---|---:|---:|---:|---:|
+| Onboard (Baseline) | 871.3 ms | 488.66 ms | -4.7 cm | 9.93 cm |
+| Offboard (0 ms) | 654.8 ms | 6.05 ms | -2.0 cm | 3.40 cm |
+| Offboard (500 ms) | 1656.8 ms | 21.61 ms | 50.5 cm | 9.31 cm |
+| Offboard (1000 ms) | 2664.5 ms | 24.86 ms | 90.2 cm | 4.87 cm |
+| Offboard (1500 ms) | 3654.0 ms | 7.44 ms | 146.2 cm | 5.25 cm |
+| Offboard (2000 ms) | 4656.6 ms | 9.29 ms | 179.1 cm | 10.73 cm |
+
+**Table 4.2: Statistical Analysis of Onboard Processing Data (n = 10)**
+
+| Metric | Travel Distance (cm) | Distance to Image (cm) | Total Latency (ms) |
+|---|---:|---:|---:|
+| Mean | 146.85 | -4.65 | 871.28 |
+| Median | 145.50 | -6.00 | 766.80 |
+| Minimum | 135.00 | -16.50 | 370.00 |
+| Maximum | 168.00 | 16.50 | 1976.40 |
+| Std Dev | 9.93 | 9.93 | 488.66 |
+| Spread | 33.00 | 33.00 | 1606.40 |
+
+[Figure 4.1: Scatter plot comparing total latency and stopping distance for Offboard and Onboard architectures.]
+
+Data points:
+
+Offboard:
+(653.0, 2.5), (664.0, 0.0), (653.0, -0.5), (663.0, 0.5), (656.0, -0.5), (642.0, -4.0), (654.0, -4.5), (651.0, 0.0), (656.0, -1.5), (659.0, -10.0)
+
+Onboard:
+(773.0, -5.5), (370.0, -6.5), (1350.0, 8.0), (376.0, -16.5), (760.6, -9.0), (967.7, 16.5), (576.6, -14.0), (965.4, -10.0), (597.1, -5.0), (1976.4, -4.5)
+
+[Figure 4.2: Scatter plot demonstrating the linear relationship between the total pipeline latency and the UAV's physical stopping distance relative to the target image.]
+
+Data points:
+
+(653.0, 2.5), (664.0, 0.0), (653.0, -0.5), (663.0, 0.5), (656.0, -0.5), (642.0, -4.0), (654.0, -4.5), (651.0, 0.0), (656.0, -1.5), (659.0, -10.0), (652.0, -3.5), (1654.0, 50.0), (1641.0, 38.0), (1651.0, 67.0), (1646.0, 49.0), (1700.0, 49.0), (1649.0, 50.0), (2656.0, 86.0), (2663.0, 88.0), (2646.0, 94.5), (2739.0, 103.0), (2659.0, 94.5), (2641.0, 88.0), (2669.0, 89.0), (2685.0, 91.0), (2652.0, 85.0), (2653.0, 89.0), (2654.0, 87.5), (2662.0, 91.0), (2660.0, 86.0), (3644.0, 147.5), (3654.0, 143.5), (3650.0, 143.0), (3647.0, 154.5), (3661.0, 150.0), (3655.0, 139.0), (3647.0, 147.0), (3667.0, 143.5), (3662.0, 153.5), (3653.0, 140.5), (4651.0, 202.0), (4666.0, 185.5), (4659.0, 185.5), (4672.0, 161.0), (4655.0, 175.5), (4649.0, 172.0), (4639.0, 178.0), (4655.0, 173.0), (4657.0, 178.5), (4663.0, 180.0)
+
+Trend line: y = 0.0460x - 29.9291
+
+# 5. Evaluation
+
+Table 4.1 presents the combined data from all experimental runs, providing a comprehensive overview of the system's performance across both architectures and all latency tiers.
+
+## 5.1. Comparative Performance: Onboard versus Offboard
+
+The evaluation begins by comparing the object recognition performance of the fully onboard and offloaded architectures. As previously noted, the onboard inference resulted in a higher total average latency but a shorter mean stopping distance. While this initial observation may appear contradictory, a closer analysis of the statistical variance in Table 4.2 reveals severe systemic inconsistencies in the edge hardware.
+
+The minimum and maximum latency values for the onboard processing highlight a critical computational bottleneck. The minimum total latency achieved was 370 ms — nearly half of any recorded offboard result —yet the maximum latency surged to almost two seconds. This extreme variance suggests that the YOLO model monopolised the CPU during positive target detections, effectively starving and halting other background processes, such as the custom Python logging scripts. Because the UAV's flight control mechanics operate on a dedicated hardware partition entirely separate from the main operating system, the flight controller remained stable and processed the LAND command without issue. While this hardware isolation was sufficient for a simple, unidirectional experiment, such severe processing lockups would render the system incapable of actively tracking moving objects.
+
+These inconsistencies become starkly evident when compared visually with the remote architecture. As illustrated in Figure 4.1, offboard processing yielded a highly deterministic and tightly clustered set of results. Based on these findings, it can be concluded that offloading vision tasks is not only highly feasible for real-time UAV control but can actively outperform onboard edge computing when hardware bottlenecks degrade local performance.
+
+## 5.2. Kinematic Effects of Increased Latency
+
+Next, the evaluation assesses the physical impact of degrading network conditions on the offloaded architecture. As demonstrated in Figure 4.2, there is a clear linear correlation between the physical stopping distance and the artificially added network latency. Crucially, the data spread (standard deviation) did not meaningfully increase with increasing latency. This confirms that adding transmission delay to a remote cloud-computing loop does not introduce random aerodynamic instability or landing inaccuracies; rather, it introduces a highly predictable kinematic offset.
+
+## 5.3. Validation of the Experimental Workflow
+
+Finally, the adequacy of the proposed testing workflow must be evaluated to determine its viability for future robotics research. The framework was proven successful across four primary criteria:
+
+1. **Isolation of Variables:** By conducting the flights indoors with ground fiducials and maintaining a highly stable Wi-Fi connection, environmental noise such as wind drift and natural network packet loss was eliminated. This strict control guarantees that the latency variable strictly drove the changes in the stopping distance.
+
+2. **Real-World Fidelity:** The methodology successfully captured the massive onboard processing jitter discussed previously. This demonstrates that the physical testbed can capture critical hardware constraints, thermal limitations, and OS-level thread contention that standard virtual simulations miss.
+
+3. **Precision of Measurement:** The 4-second time-synchronisation intervals were successfully validated throughout the flight trials. This protocol ensured that the millisecond-level timestamps remained perfectly accurate across the separate, distributed machines.
+
+4. **Extensibility and Reproducibility:** The framework relies entirely on commercially available hardware, specifically the ModalAI Starling 2, and all custom control software has been made publicly available on GitHub. Consequently, future researchers can easily replicate this exact physical testbed for their own AI and drone evaluations.
+
+# 6. Conclusion
+
+This study successfully addresses the critical gap in evaluating the physical impacts of perception latency on autonomous UAV control.
+
+By rigorously comparing a fully onboard edge-computing architecture with an offloaded cloud-computing approach, the experiments highlighted the severe hardware bottlenecks and computational jitter inherent to overtaxed edge processors.
+
+Conversely, the offloaded architecture proved that while network transmission introduces a delay, it results in a highly consistent and mathematically predictable kinematic offset.
+
+Ultimately, this research not only quantifies the specific latency thresholds required for safe and reliable offboard UAV perception, but it also establishes a validated, highly reproducible physical testbed.
+
+By capturing real-world hardware constraints that standard virtual simulations miss, this framework provides a robust foundation for future researchers to confidently develop and evaluate the next generation of edge computing and hybrid autonomy systems.
+
+# Acknowledgements
+
+Thank you to Professor Yuichi Yaguchi for providing me with the knowledge and equipment to conduct this experiment.
+
+# References
+
+The original bibliography is maintained separately in s1302010.bib. The following citation keys were present in the original LaTeX source:
+
+- FAA_AI_Roadmap_2024
+- FAA_TCP1_ANN_Verification_2024
+- FAA_OverarchingProperties_AI
+- Nishad2025AdaptiveOffloading
+- hai2023latency
+- itkin2016development
+- sankaranarayanan2023paced
+- modalai2024starling2
+- voxl-vision-hub
+- yumatezu-voxl-vision-hub-yolotestflight
+- yumatezu-voxl-timestamp-injector
+- yumatezu-voxl-yolo-to-px4
