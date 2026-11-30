@@ -14,15 +14,15 @@ from typing import Any, Dict, List, Optional
 class GemmaConfig:
     """Configuration for local (Ollama) or hosted (Google GenAI) Gemma execution."""
 
-    model_name: str = "gemma-4-31b-it"
+    model_name: str = "gemma4:31b"
     temperature: float = 0.2  # Must remain <= 0.3 for deterministic normative phrasing
-    max_context_tokens: int = 8192
-    context_budget_ratio: float = 0.70  # Cap payloads at 70% to prevent attention dilution
+    max_context_tokens: int = 16384
+    context_budget_ratio: float = 0.70
     max_retries: int = 3
-    timeout_sec: int = 60
-    backend: str = "genai"  # Supported: "genai", "ollama"
+    timeout_sec: int = 120
+    backend: str = "ollama"  # Supported: "ollama", "genai"
     api_key: Optional[str] = None
-    ollama_url: str = "http://localhost:11434/api/chat"
+    ollama_url: str = ""
 
 
 class GemmaClient:
@@ -31,6 +31,15 @@ class GemmaClient:
     def __init__(self, config: Optional[GemmaConfig] = None) -> None:
         """Validates deterministic temperature constraint and stores runtime configuration."""
         self.config = config or GemmaConfig()
+
+        if not self.config.ollama_url:
+            host = os.environ.get("OLLAMA_HOST", "http://172.22.34.113:11434").rstrip("/")
+            if not host.startswith("http"):
+                host = f"http://{host}"
+            if not host.endswith("/api/chat"):
+                host = f"{host}/api/chat"
+            self.config.ollama_url = host
+    
         if self.config.temperature > 0.3:
             raise ValueError(
                 f"FR-06 requires temperature <= 0.3 for deterministic ISO generation "

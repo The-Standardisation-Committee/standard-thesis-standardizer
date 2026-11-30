@@ -78,7 +78,11 @@ class PipelineOrchestrator:
         self._log_stage(
             f"Stage 3-4/5: Reasoning & transforming clauses with Gemma ({self.config.model})..."
         )
-        gemma_config = GemmaConfig(model_name=self.config.model)
+        gemma_config = GemmaConfig(
+            model_name=self.config.model,
+            backend=self.config.backend,
+            ollama_url=self.config.ollama_url,
+        )
         llm_client = GemmaClient(gemma_config)
         prompt_builder = PromptBuilder(style_guide=self.style_guide)
         transformer = NormativeTransformer(

@@ -19,6 +19,8 @@ class CLIConfig:
     top_k: int
     dry_run: bool
     eval_mode: bool
+    backend: str = "ollama"
+    ollama_url: str = "http://172.22.34.113:11434/api/chat"
 
 
 class InputReader:
@@ -50,8 +52,8 @@ class InputReader:
         )
         parser.add_argument(
             "--model",
-            default="gemma-4-31b-it",
-            help="Gemma model checkpoint identifier",
+            default="gemma4:31b",
+            help="Gemma model tag (e.g., gemma4:31b or gemma4:12b for Ollama)",
         )
         parser.add_argument(
             "-o",
@@ -76,6 +78,17 @@ class InputReader:
             action="store_true",
             help="Run quantitative IR and ablation evaluation on tests/dev_set.json",
         )
+        parser.add_argument(
+            "--backend",
+            default="ollama",
+            choices=["ollama", "genai"],
+            help="Inference backend (default: ollama)",
+        )
+        parser.add_argument(
+            "--ollama-url",
+            default="http://172.22.34.113:11434/api/chat",
+            help="Ollama chat endpoint URL",
+        )
 
         args = parser.parse_args(argv)
         return CLIConfig(
@@ -87,6 +100,8 @@ class InputReader:
             top_k=args.top_k,
             dry_run=args.dry_run,
             eval_mode=args.eval_mode,
+            backend=args.backend,
+            ollama_url=args.ollama_url,
         )
 
     @staticmethod
